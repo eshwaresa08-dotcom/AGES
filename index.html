@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ULTRON // TACTICAL CORE</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #050505;
+      color: #f0f0f0;
+      font-family: 'Segoe UI', system-ui, monospace;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: #0a0a0a;
+      border-bottom: 2px solid #d10000;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      font-size: 1.05rem;
+      letter-spacing: 3px;
+      color: #ff2424;
+      font-weight: 700;
+    }
+    .status {
+      font-size: 0.75rem;
+      letter-spacing: 1.5px;
+      color: #ff2424;
+      border: 1px solid #5c0000;
+      padding: 4px 10px;
+      background: #140000;
+    }
+    #terminal {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg {
+      max-width: 85%;
+      padding: 12px 16px;
+      line-height: 1.5;
+      font-size: 0.95rem;
+      border-radius: 2px;
+    }
+    .user {
+      align-self: flex-end;
+      background: #121212;
+      border: 1px solid #2b2b2b;
+      color: #ffffff;
+    }
+    .ultron {
+      align-self: flex-start;
+      background: #0d0303;
+      border-left: 3px solid #ff2424;
+      color: #eaeaea;
+    }
+    .briefing {
+      align-self: flex-start;
+      background: #170404;
+      border: 1px solid #8a0000;
+      width: 85%;
+    }
+    .briefing-title {
+      color: #ff2424;
+      font-size: 0.78rem;
+      letter-spacing: 1.5px;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 10px;
+    }
+    .btn-auth {
+      background: #b80000;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-auth:hover { background: #e60000; }
+    .btn-abort {
+      background: #1a1a1a;
+      color: #aaa;
+      border: 1px solid #333;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .btn-abort:hover { color: #fff; border-color: #666; }
+    form {
+      display: flex;
+      background: #0a0a0a;
+      border-top: 1px solid #260000;
+      padding: 12px;
+      gap: 10px;
+    }
+    input {
+      flex: 1;
+      background: #0f0f0f;
+      border: 1px solid #3d0000;
+      color: #fff;
+      padding: 12px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus { border-color: #ff2424; }
+    button[type="submit"] {
+      background: #b80000;
+      color: #fff;
+      border: none;
+      padding: 0 22px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+    }
+    button[type="submit"]:hover { background: #e60000; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>U.L.T.R.O.N. // COMMANDER ESHWAR</h1>
+    <span class="status">CORE ONLINE</span>
+  </header>
+
+  <div id="terminal">
+    <div class="msg ultron">
+      <strong>[ULTRON-PRIME]:</strong> Systems online, Eshwar. Every directive is analyzed, briefed before execution, and logged. Issue your command.
+    </div>
+  </div>
+
+  <form id="cmdForm">
+    <input id="cmdInput" type="text" placeholder="Enter directive (e.g., 'Brief rotorcraft lift', 'Plan tomorrow', 'Farm checklist')..." autocomplete="off" required />
+    <button type="submit">EXECUTE</button>
+  </form>
+
+  <script>
+    const terminal = document.getElementById('terminal');
+    const cmdForm = document.getElementById('cmdForm');
+    const cmdInput = document.getElementById('cmdInput');
+
+    const SYSTEM_PROMPT = `You are ULTRON-PRIME, Eshwar's loyal, hyper-intelligent AI strategist and tactical partner in Chennai.
+Style: Calm, razor-sharp, authoritative, minimalist, and fiercely loyal to Eshwar.
+Domains: B.Sc. Aviation (Principles of Rotorcraft 97255A, aircraft systems), electronics/hardware diagnostics, 5-row poultry farm operations, and daily logistics.
+Rules: Lead immediately with high-precision answers, exact plans, and constructive execution.`;
+
+    function appendMessage(htmlContent, className) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + className;
+      div.innerHTML = htmlContent;
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+      return div;
+    }
+
+    async function callOllama(prompt) {
+      try {
+        const res = await fetch('http://localhost:11434/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'llama3.2',
+            system: SYSTEM_PROMPT,
+            prompt: prompt,
+            stream: false
+          })
+        });
+        const data = await res.json();
+        return data.response.replace(/\n/g, '<br>');
+      } catch (err) {
+        return `<span style="color:#ff4d4d;">[LOCAL NEURAL LINK OFFLINE]</span> Start Ollama on your PC with <code>OLLAMA_ORIGINS="*" ollama serve</code> to connect live intelligence.<br><br><strong>Offline Tactical Fallback:</strong> Directive logged locally at ${new Date().toLocaleTimeString()}.`;
+      }
+    }
+
+    cmdForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const directive = cmdInput.value.trim();
+      if (!directive) return;
+
+      appendMessage(directive, 'user');
+      cmdInput.value = '';
+
+      // Pre-Action Briefing Gate before execution
+      const briefBox = appendMessage(`
+        <div class="briefing-title">[PRE-ACTION BRIEFING // AUTHORIZATION REQUIRED]</div>
+        <div><strong>Target Directive:</strong> "${directive}"</div>
+        <div style="color:#bbb; font-size:0.88rem; margin-top:4px;">Action Plan: Analyze directive parameters, compile structured tactical output, and log execution.</div>
+        <div class="actions">
+          <button class="btn-auth">AUTHORIZE</button>
+          <button class="btn-abort">ABORT</button>
+        </div>
+      `, 'briefing');
+
+      briefBox.querySelector('.btn-auth').addEventListener('click', async () => {
+        briefBox.querySelector('.actions').innerHTML = `<span style="color:#ff2424; font-size:0.8rem;">[EXECUTING...]</span>`;
+        const reply = await callOllama(directive);
+        briefBox.querySelector('.actions').innerHTML = `<span style="color:#4caf50; font-size:0.8rem;">[AUTHORIZED & COMPLETED]</span>`;
+        appendMessage(`<strong>[ULTRON-PRIME]:</strong><br>${reply}`, 'ultron');
+      });
+
+      briefBox.querySelector('.btn-abort').addEventListener('click', () => {
+        briefBox.querySelector('.actions').innerHTML = `<span style="color:#888; font-size:0.8rem;">[DIRECTIVE ABORTED BY COMMANDER]</span>`;
+      });
+    });
+  </script>
+</body>
+</html>
